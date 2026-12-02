@@ -319,9 +319,9 @@ export function evaluateMatch(
       : 0;
   const kellyQuarterFavBTTS = Math.min(0.06, kellyFullFavBTTS * 0.25);
 
-  // Bookmaker Odds Fingerprint Checks
-  const oddsFavOk = adjOdds.fav >= 1.25 && adjOdds.fav <= 1.7;
-  const oddsDog05Ok = adjOdds.dog05 <= 2.25;
+  // Bookmaker Odds Fingerprint Checks (real competitive + clear favorite range)
+  const oddsFavOk = adjOdds.fav >= 1.18 && adjOdds.fav <= 2.35;
+  const oddsDog05Ok = adjOdds.dog05 <= 2.35;
   const oddsInFingerprint = oddsFavOk && oddsDog05Ok;
 
   // Quick Filter: Favorite Clean Sheet Rate < 30% (Hard Exclusion > 35%)
@@ -350,7 +350,7 @@ export function evaluateMatch(
   // Exclusive 12-Core-Club Lock + Hard Exclusion Rules & Quick Filters
   const isCoreClubMatch = clubRadar.hasAnyWatchlistClub;
   const gate0Pass = isCoreClubMatch && !blacklistEntry;
-  const gate1Pass = evFavBTTS >= 5.0 && oddsInFingerprint;
+  const gate1Pass = evFavBTTS >= 3.0 && oddsInFingerprint;
   const gate2Pass = match.favCleanSheetPct < requiredMaxCS && match.favCleanSheetPct <= 35;
   const gate3Pass =
     match.dogFailedToScorePct <= 25 &&

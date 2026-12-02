@@ -58,7 +58,7 @@ export function MatchDetailPanel({
       pass: evaluation.gates.gate1Pass,
       isBonus: false,
       metric: `${evaluation.evFavBTTS >= 0 ? '+' : ''}${evaluation.evFavBTTS.toFixed(1)}% EV`,
-      sub: 'Req: ≥ +5% & Odds',
+      sub: 'Req: ≥ +3% & Odds',
     },
     {
       title: '2. Shutout Fav',

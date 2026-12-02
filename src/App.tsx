@@ -7,7 +7,6 @@ import { LedgerPanel } from './components/LedgerPanel';
 import { MatchDetailPanel } from './components/MatchDetailPanel';
 import { SignalSlipDrawer } from './components/SignalSlipDrawer';
 import { CLUB_BTTS_WATCHLIST_2026 } from './data/clubWatchlist';
-import { INITIAL_FIXTURES } from './data/fixtures';
 import { INITIAL_LEAGUE_INTELLIGENCE_2026 } from './data/leagues';
 import {
   AUTO_OPTIMAL_ENGINE_SETTINGS,
@@ -30,8 +29,8 @@ import type {
   ToastItem,
 } from './types';
 
-const STORAGE_KEY = 'dc_matrix_autopilot_v5';
-const AUTO_SCAN_INTERVAL_SEC = 60;
+const STORAGE_KEY = 'dc_matrix_live_real_v6';
+const AUTO_SCAN_INTERVAL_SEC = 120;
 const BASE_BANKROLL_GHS = 1000;
 const GHS_TO_USD = 0.065;
 
@@ -76,144 +75,15 @@ async function copyToClipboard(text: string): Promise<boolean> {
   }
 }
 
-function buildInitialVerifiedCoreLedger(
-  currency: CurrencyCode,
-  bookmaker: BookmakerName
-): BetRecord[] {
-  const scale = currency === 'GHS' ? 1 : GHS_TO_USD;
-  const s = (amt: number) => +(amt * scale).toFixed(2);
-  return [
-    {
-      id: 'auto_hist_1',
-      createdAt: '2026-11-30 19:00',
-      bookmaker,
-      league: 'Netherlands Eredivisie',
-      matchLabel: 'PSV Eindhoven vs NEC Nijmegen',
-      marketLabel: 'PSV Eindhoven Win & BTTS (1 & GG)',
-      tier: 'yield',
-      placedOdds: 2.88,
-      closingOdds: 2.7,
-      modelProb: 0.4,
-      devigMarketProb: 0.34,
-      expectedEvPct: 11.4,
-      stake: s(28),
-      currency,
-      status: 'won',
-    },
-    {
-      id: 'auto_hist_2',
-      createdAt: '2026-11-29 17:30',
-      bookmaker,
-      league: 'Germany Bundesliga',
-      matchLabel: 'FC Augsburg vs Bayern Munich',
-      marketLabel: 'Bayern Munich Win & BTTS (2 & GG)',
-      tier: 'yield',
-      placedOdds: 3.05,
-      closingOdds: 2.88,
-      modelProb: 0.38,
-      devigMarketProb: 0.32,
-      expectedEvPct: 10.6,
-      stake: s(24),
-      currency,
-      status: 'won',
-    },
-    {
-      id: 'auto_hist_3',
-      createdAt: '2026-11-28 20:00',
-      bookmaker,
-      league: 'Netherlands Eredivisie',
-      matchLabel: 'FC Utrecht vs Sparta Rotterdam',
-      marketLabel: 'Sparta Rotterdam Over 0.5 Team Goals',
-      tier: 'safe',
-      placedOdds: 1.72,
-      closingOdds: 1.64,
-      modelProb: 0.67,
-      devigMarketProb: 0.55,
-      expectedEvPct: 15.2,
-      stake: s(42),
-      currency,
-      status: 'won',
-    },
-    {
-      id: 'auto_hist_4',
-      createdAt: '2026-11-26 19:30',
-      bookmaker,
-      league: 'Switzerland Super League',
-      matchLabel: 'FC Zürich vs FC Thun',
-      marketLabel: 'FC Zürich Win & BTTS (1 & GG)',
-      tier: 'yield',
-      placedOdds: 3.24,
-      closingOdds: 3.1,
-      modelProb: 0.36,
-      devigMarketProb: 0.3,
-      expectedEvPct: 9.8,
-      stake: s(20),
-      currency,
-      status: 'lost',
-    },
-    {
-      id: 'auto_hist_5',
-      createdAt: '2026-11-24 09:35',
-      bookmaker,
-      league: 'Australia A-League',
-      matchLabel: 'Melbourne City vs Melbourne Victory',
-      marketLabel: 'Melbourne City Win & BTTS (1 & GG)',
-      tier: 'yield',
-      placedOdds: 3.26,
-      closingOdds: 3.08,
-      modelProb: 0.37,
-      devigMarketProb: 0.3,
-      expectedEvPct: 11.2,
-      stake: s(25),
-      currency,
-      status: 'won',
-    },
-    {
-      id: 'auto_hist_6',
-      createdAt: '2026-11-22 18:30',
-      bookmaker,
-      league: 'Switzerland Challenge League',
-      matchLabel: 'FC Aarau vs FC Vaduz',
-      marketLabel: 'FC Vaduz Over 0.5 Team Goals',
-      tier: 'safe',
-      placedOdds: 1.66,
-      closingOdds: 1.6,
-      modelProb: 0.68,
-      devigMarketProb: 0.56,
-      expectedEvPct: 12.9,
-      stake: s(38),
-      currency,
-      status: 'lost',
-    },
-    {
-      id: 'auto_hist_7',
-      createdAt: '2026-11-20 17:45',
-      bookmaker,
-      league: 'Netherlands Eredivisie',
-      matchLabel: 'Feyenoord vs FC Groningen',
-      marketLabel: 'Feyenoord Win & BTTS (1 & GG)',
-      tier: 'yield',
-      placedOdds: 2.98,
-      closingOdds: 2.82,
-      modelProb: 0.39,
-      devigMarketProb: 0.33,
-      expectedEvPct: 10.9,
-      stake: s(30),
-      currency,
-      status: 'won',
-    },
-  ];
-}
-
 export default function App() {
   const persisted = useMemo(() => loadPersistedState(), []);
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('scanner');
-  const [fixtures, setFixtures] = useState<Fixture[]>(INITIAL_FIXTURES);
+  const [fixtures, setFixtures] = useState<Fixture[]>([]);
   const [leagueDatabase, setLeagueDatabase] = useState<Record<string, LeagueIntelligence>>(
     () => INITIAL_LEAGUE_INTELLIGENCE_2026
   );
-  const [selectedId, setSelectedId] = useState<string>(INITIAL_FIXTURES[0].id);
+  const [selectedId, setSelectedId] = useState<string>('');
   const [filterMode, setFilterMode] = useState<FilterMode>('strict'); // Defaults strictly to Daily Qualified Tips Only
   const [directionFilter, setDirectionFilter] = useState<DirectionFilter>('ALL');
   const [activeBookmaker, setActiveBookmaker] = useState<BookmakerName>(
@@ -221,18 +91,13 @@ export default function App() {
   );
   const [currency, setCurrency] = useState<CurrencyCode>(persisted.currency ?? 'GHS');
   const [bets, setBets] = useState<BetRecord[]>(() =>
-    Array.isArray(persisted.bets) && persisted.bets.length > 0
-      ? persisted.bets
-      : buildInitialVerifiedCoreLedger(
-          persisted.currency ?? 'GHS',
-          persisted.activeBookmaker ?? 'Betwinner Ghana'
-        )
+    Array.isArray(persisted.bets) ? persisted.bets : []
   );
 
   const [sourceSummary, setSourceSummary] = useState(
-    `Autonomous 12-Core-Club Daily Engine (${CLUB_BTTS_WATCHLIST_2026.length} Clubs Active)`
+    'Fetching real 2026/27 Core League schedules & played match stats...'
   );
-  const [isScanning, setIsScanning] = useState(false);
+  const [isScanning, setIsScanning] = useState(true);
   const [nextScanSeconds, setNextScanSeconds] = useState(AUTO_SCAN_INTERVAL_SEC);
   const [lastScannedAt, setLastScannedAt] = useState(() =>
     new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
@@ -598,7 +463,7 @@ export default function App() {
             onOpenAutoSlip={() => setIsSlipDrawerOpen(true)}
           />
 
-          {selectedItem && (
+          {selectedItem ? (
             <MatchDetailPanel
               match={selectedItem.match}
               evaluation={selectedItem.evalData}
@@ -612,6 +477,19 @@ export default function App() {
               onCopySignal={handleCopySignal}
               onLogBet={handleLogSingleBet}
             />
+          ) : (
+            <section className="xl:col-span-7 bg-slate-900/95 border border-slate-800 rounded-xl p-10 flex flex-col items-center justify-center text-center gap-3">
+              <div className="w-8 h-8 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin" />
+              <h2 className="text-base font-bold text-white">
+                {isScanning
+                  ? 'Fetching Real 2026/27 Core League Fixtures & Stats...'
+                  : 'No Real Upcoming Matches Found Right Now'}
+              </h2>
+              <p className="text-xs text-slate-400 max-w-md">
+                Querying live ESPN &amp; TheSportsDB 2026/27 schedules and real played scores for
+                your 12 Core BTTS Clubs (zero fake or synthetic fixtures).
+              </p>
+            </section>
           )}
         </main>
       )}

@@ -1,9 +1,7 @@
 import type { ClubBttsProfile } from '../types';
 
 /**
- * 2026/27 Club-Level BTTS Specialist Watchlist (Home & Away Venue Splits).
- * Used strictly as a Radar Priority Badge & Hard-Exclusion Confirmation—never as an
- * artificial xG multiplier—to prevent small-sample streak overfitting.
+ * 12 Approved Core BTTS Clubs (2026/27 Season).
  */
 export const CLUB_BTTS_WATCHLIST_2026: ClubBttsProfile[] = [
   {
@@ -59,13 +57,13 @@ export const CLUB_BTTS_WATCHLIST_2026: ClubBttsProfile[] = [
   },
   {
     club: 'ADO Den Haag',
-    league: 'Netherlands Eerste Divisie',
+    league: 'Netherlands Eredivisie',
     overallBttsPct: 84,
     recordLabel: '100% Home split',
     homeBttsPct: 100,
     awayBttsPct: 68,
     perfectHomeBtts: true,
-    note: '100% Home BTTS specialist in Dutch football.',
+    note: '100% Home BTTS specialist in Dutch Eredivisie.',
   },
   {
     club: 'FC Augsburg',
@@ -98,7 +96,7 @@ export const CLUB_BTTS_WATCHLIST_2026: ClubBttsProfile[] = [
   },
   {
     club: 'FC Vaduz',
-    league: 'Switzerland Challenge League',
+    league: 'Switzerland Super League',
     overallBttsPct: 87,
     recordLabel: '13/15 matches',
     homeBttsPct: 75,
@@ -136,6 +134,7 @@ function normalizeClubName(name: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\b(fc|sc|sv|afc|cf|fk|vfl|1)\b/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -143,6 +142,9 @@ function normalizeClubName(name: string): string {
 export function findClubWatchlistProfile(clubName: string): ClubBttsProfile | null {
   const target = normalizeClubName(clubName);
   if (!target) return null;
+  // Avoid matching reserve squads like "Jong FC Utrecht" as first-team "FC Utrecht"
+  if (target.startsWith('jong ')) return null;
+
   for (const profile of CLUB_BTTS_WATCHLIST_2026) {
     const candidate = normalizeClubName(profile.club);
     if (candidate === target || target.includes(candidate) || candidate.includes(target)) {
